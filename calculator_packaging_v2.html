@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор "Упаковка для Пиццерий" | ПриоТрейд</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==================== VARIABLES ==================== */
+        :root {
+            --primary: #FF6B35;
+            --primary-hover: #E85A2A;
+            --accent: #C92A2A;
+            --text-primary: #2C3E50;
+            --text-secondary: #7F8C8D;
+            --bg-white: #FFFFFF;
+            --bg-light: #FFF5F0;
+            --border: #FFD4C4;
+            --success: #2ECC71;
+
+            --font-body: 16px;
+            --font-h3: 26px;
+            --font-h2: 42px;
+            --font-h1: 68px;
+
+            --space-xs: 8px;
+            --space-s: 13px;
+            --space-m: 21px;
+            --space-l: 34px;
+            --space-xl: 55px;
+
+            --border-radius: 12px;
+            --transition: 0.3s ease;
+        }
+
+        /* ==================== BASE ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            font-size: var(--font-body);
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-light);
+        }
+
+        h1, h2, h3 {
+            line-height: 1.2;
+            font-weight: 700;
+        }
+
+        h1 { font-size: clamp(32px, 4vw, var(--font-h1)); }
+        h2 { font-size: clamp(28px, 3.5vw, var(--font-h2)); }
+        h3 { font-size: var(--font-h3); font-weight: 600; }
+
+        /* ==================== LAYOUT ==================== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 var(--space-l);
+        }
+
+        .calculator-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: var(--space-l);
+            padding: var(--space-xl) 0;
+        }
+
+        /* ==================== PROGRESS BAR ==================== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: #E0E0E0;
+            z-index: 1000;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width var(--transition);
+        }
+
+        /* ==================== STEP CONTAINER ==================== */
+        .step {
+            display: none;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: var(--space-l);
+            box-shadow: 0px 2px 8px rgba(255,107,53,0.1);
+        }
+
+        .step.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-title {
+            margin-bottom: var(--space-m);
+            color: var(--text-primary);
+        }
+
+        .step-description {
+            color: var(--text-secondary);
+            margin-bottom: var(--space-l);
+        }
+
+        /* ==================== FORM ELEMENTS ==================== */
+        .form-group {
+            margin-bottom: var(--space-l);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--space-s);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .radio-group, .checkbox-group {
+            display: grid;
+            gap: var(--space-s);
+        }
+
+        .radio-card, .checkbox-card {
+            position: relative;
+            padding: var(--space-m);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .radio-card:hover, .checkbox-card:hover {
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        .radio-card.selected, .checkbox-card.selected {
+            border-color: var(--primary);
+            background: var(--bg-light);
+        }
+
+        .radio-card input, .checkbox-card input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .card-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-price {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* ==================== SLIDER ==================== */
+        .slider-container {
+            position: relative;
+            padding: var(--space-l) 0;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #E0E0E0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0px 2px 8px rgba(255,107,53,0.3);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: none;
+        }
+
+        .slider-value {
+            display: inline-block;
+            margin-top: var(--space-s);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* ==================== BUTTONS ==================== */
+        .btn {
+            display: inline-block;
+            padding: var(--space-s) var(--space-l);
+            min-width: 150px;
+            background: var(--primary);
+            color: white;
+            font-size: var(--font-body);
+            font-weight: 600;
+            text-align: center;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-light);
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-success:hover {
+            background: #27AE60;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: var(--space-m);
+            margin-top: var(--space-l);
+        }
+
+        /* ==================== LIVE PREVIEW ==================== */
+        .live-preview {
+            position: sticky;
+            top: var(--space-l);
+            height: fit-content;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: var(--space-l);
+            box-shadow: 0px 4px 16px rgba(255,107,53,0.15);
+        }
+
+        .preview-title {
+            margin-bottom: var(--space-m);
+            padding-bottom: var(--space-m);
+            border-bottom: 2px solid var(--border);
+        }
+
+        .preview-item {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-s) 0;
+            color: var(--text-secondary);
+        }
+
+        .preview-item-name {
+            flex: 1;
+        }
+
+        .preview-item-price {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .preview-total {
+            margin-top: var(--space-m);
+            padding-top: var(--space-m);
+            border-top: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .preview-total-label {
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .preview-total-price {
+            font-size: 34px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* ==================== RESULTS ==================== */
+        .results {
+            text-align: center;
+            padding: var(--space-xl) 0;
+        }
+
+        .results-title {
+            margin-bottom: var(--space-m);
+        }
+
+        .results-price {
+            font-size: clamp(48px, 6vw, 68px);
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: var(--space-l);
+        }
+
+        .results-details {
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: var(--space-l);
+            margin-bottom: var(--space-xl);
+        }
+
+        /* ==================== BUDGET VARIANTS ==================== */
+        .budget-variants {
+            margin: var(--space-xl) 0;
+        }
+
+        .variants-title {
+            text-align: center;
+            margin-bottom: var(--space-l);
+        }
+
+        .variants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-l);
+            margin-bottom: var(--space-xl);
+        }
+
+        .variant-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: var(--border-radius);
+            padding: var(--space-l);
+            transition: all var(--transition);
+        }
+
+        .variant-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0px 8px 16px rgba(255,107,53,0.2);
+        }
+
+        .variant-card.recommended {
+            border-color: var(--primary);
+            box-shadow: 0px 4px 12px rgba(255,107,53,0.2);
+        }
+
+        .variant-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--primary);
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 4px;
+            margin-bottom: var(--space-s);
+        }
+
+        .variant-title {
+            margin-bottom: var(--space-m);
+        }
+
+        .variant-price {
+            font-size: 34px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: var(--space-m);
+        }
+
+        .variant-list {
+            list-style: none;
+            margin-bottom: var(--space-l);
+            text-align: left;
+        }
+
+        .variant-list li {
+            padding: var(--space-xs) 0;
+            padding-left: var(--space-l);
+            position: relative;
+        }
+
+        .variant-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* ==================== FORM ==================== */
+        .order-form {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: var(--space-l);
+            box-shadow: 0px 2px 8px rgba(255,107,53,0.1);
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: var(--space-s) var(--space-m);
+            font-size: var(--font-body);
+            font-family: 'Inter', sans-serif;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            transition: all var(--transition);
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0px 0px 0px 3px rgba(255,107,53,0.1);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1024px) {
+            .calculator-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .live-preview {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                top: auto;
+                border-radius: var(--border-radius) var(--border-radius) 0 0;
+                z-index: 999;
+                max-height: 200px;
+                overflow-y: auto;
+            }
+
+            .variants-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="container">
+        <div class="calculator-wrapper">
+
+            <!-- MAIN CONTENT -->
+            <div class="calculator-main">
+
+                <!-- STEP 1: УПАКОВКА -->
+                <div class="step active" data-step="1">
+                    <h2 class="step-title">Шаг 1: Упаковка для пиццы</h2>
+                    <p class="step-description">Выберите параметры коробок для вашей пиццерии</p>
+
+                    <div class="form-group">
+                        <label class="form-label">Размер коробки</label>
+                        <div class="radio-group" id="boxSizeGroup">
+                            <label class="radio-card">
+                                <input type="radio" name="boxSize" value="25" data-coeff="0.9">
+                                <div class="card-content">
+                                    <span class="card-title">25 см (мини)</span>
+                                    <span class="card-price">от 18 ₽/шт</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="boxSize" value="30" data-coeff="1" checked>
+                                <div class="card-content">
+                                    <span class="card-title">30 см (стандарт)</span>
+                                    <span class="card-price">от 22 ₽/шт</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="boxSize" value="33" data-coeff="1.14">
+                                <div class="card-content">
+                                    <span class="card-title">33 см (большая)</span>
+                                    <span class="card-price">от 25 ₽/шт</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="boxSize" value="40" data-coeff="1.36">
+                                <div class="card-content">
+                                    <span class="card-title">40 см (XXL)</span>
+                                    <span class="card-price">от 30 ₽/шт</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Материал коробки</label>
+                        <div class="radio-group" id="boxMaterialGroup">
+                            <label class="radio-card">
+                                <input type="radio" name="boxMaterial" value="standard" data-coeff="1" checked>
+                                <div class="card-content">
+                                    <span class="card-title">Стандартный гофрокартон</span>
+                                    <span class="card-price">базовая цена</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="boxMaterial" value="kraft" data-coeff="1.15">
+                                <div class="card-content">
+                                    <span class="card-title">Крафт-картон (эко)</span>
+                                    <span class="card-price">+15%</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="boxMaterial" value="reinforced" data-coeff="1.2">
+                                <div class="card-content">
+                                    <span class="card-title">Усиленный гофрокартон</span>
+                                    <span class="card-price">+20%</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Печать на коробке</label>
+                        <div class="radio-group" id="boxPrintGroup">
+                            <label class="radio-card">
+                                <input type="radio" name="boxPrint" value="none" data-coeff="1" checked>
+                                <div class="card-content">
+                                    <span class="card-title">Без печати</span>
+                                    <span class="card-price">0 ₽</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="boxPrint" value="1color" data-coeff="1.25">
+                                <div class="card-content">
+                                    <span class="card-title">1 цвет</span>
+                                    <span class="card-price">+25%</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="boxPrint" value="2color" data-coeff="1.35">
+                                <div class="card-content">
+                                    <span class="card-title">2 цвета</span>
+                                    <span class="card-price">+35%</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="boxPrint" value="4color" data-coeff="1.5">
+                                <div class="card-content">
+                                    <span class="card-title">4 цвета (полноцвет)</span>
+                                    <span class="card-price">+50%</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Тираж (количество коробок)</label>
+                        <div class="slider-container">
+                            <input type="range" min="50" max="10000" step="50" value="500" class="slider" id="boxQuantity">
+                            <div class="slider-value"><span id="boxQuantityValue">500</span> шт</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Дополнительные опции</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-card">
+                                <input type="checkbox" name="boxOptions" value="lamination" data-price="0.08">
+                                <div class="card-content">
+                                    <span class="card-title">Ламинация</span>
+                                    <span class="card-price">+8%</span>
+                                </div>
+                            </label>
+                            <label class="checkbox-card">
+                                <input type="checkbox" name="boxOptions" value="uvlac" data-price="0.12">
+                                <div class="card-content">
+                                    <span class="card-title">УФ-лак</span>
+                                    <span class="card-price">+12%</span>
+                                </div>
+                            </label>
+                            <label class="checkbox-card">
+                                <input type="checkbox" name="boxOptions" value="perforation" data-price="0.03">
+                                <div class="card-content">
+                                    <span class="card-title">Перфорация</span>
+                                    <span class="card-price">+3%</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn" onclick="nextStep()">Далее →</button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: МЕНЮ -->
+                <div class="step" data-step="2">
+                    <h2 class="step-title">Шаг 2: Меню для пиццерии</h2>
+                    <p class="step-description">Создадим профессиональное меню для вашего заведения</p>
+
+                    <div class="form-group">
+                        <label class="form-label">Формат меню</label>
+                        <div class="radio-group">
+                            <label class="radio-card">
+                                <input type="radio" name="menuFormat" value="a4_single" data-coeff="1" checked>
+                                <div class="card-content">
+                                    <span class="card-title">А4 односторонняя</span>
+                                    <span class="card-price">от 30 ₽/шт</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="menuFormat" value="a4_double" data-coeff="1.6">
+                                <div class="card-content">
+                                    <span class="card-title">А4 двусторонняя</span>
+                                    <span class="card-price">от 48 ₽/шт</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="menuFormat" value="a3_fold" data-coeff="2.5">
+                                <div class="card-content">
+                                    <span class="card-title">А3 складное</span>
+                                    <span class="card-price">от 75 ₽/шт</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="menuFormat" value="booklet" data-coeff="4">
+                                <div class="card-content">
+                                    <span class="card-title">Буклет А5 (4-8 стр)</span>
+                                    <span class="card-price">от 120 ₽/шт</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Дизайн меню</label>
+                        <div class="radio-group">
+                            <label class="radio-card">
+                                <input type="radio" name="menuDesign" value="template" data-price="0" checked>
+                                <div class="card-content">
+                                    <span class="card-title">Типовой шаблон</span>
+                                    <span class="card-price">бесплатно</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="menuDesign" value="custom" data-price="10000">
+                                <div class="card-content">
+                                    <span class="card-title">Индивидуальный дизайн</span>
+                                    <span class="card-price">10 000 ₽</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="menuDesign" value="redesign" data-price="5000">
+                                <div class="card-content">
+                                    <span class="card-title">Редизайн существующего</span>
+                                    <span class="card-price">5 000 ₽</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Тираж меню</label>
+                        <div class="slider-container">
+                            <input type="range" min="20" max="5000" step="10" value="100" class="slider" id="menuQuantity">
+                            <div class="slider-value"><span id="menuQuantityValue">100</span> шт</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Постпечатная обработка</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-card">
+                                <input type="checkbox" name="menuOptions" value="lamination" data-price="0.15">
+                                <div class="card-content">
+                                    <span class="card-title">Ламинация</span>
+                                    <span class="card-price">+15%</span>
+                                </div>
+                            </label>
+                            <label class="checkbox-card">
+                                <input type="checkbox" name="menuOptions" value="corners" data-price="0.05">
+                                <div class="card-content">
+                                    <span class="card-title">Скругление углов</span>
+                                    <span class="card-price">+5%</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="prevStep()">← Назад</button>
+                        <button class="btn" onclick="nextStep()">Далее →</button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: БРЕНДИРОВАНИЕ АВТО -->
+                <div class="step" data-step="3">
+                    <h2 class="step-title">Шаг 3: Брендирование автомобиля</h2>
+                    <p class="step-description">Сделайте вашу доставку узнаваемой</p>
+
+                    <div class="form-group">
+                        <label class="form-label">Нужно ли брендирование авто?</label>
+                        <div class="radio-group">
+                            <label class="radio-card">
+                                <input type="radio" name="needBranding" value="yes" checked>
+                                <div class="card-content">
+                                    <span class="card-title">Да, нужно</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="needBranding" value="no">
+                                <div class="card-content">
+                                    <span class="card-title">Нет, пропустить</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="brandingOptions">
+                        <div class="form-group">
+                            <label class="form-label">Тип брендирования</label>
+                            <div class="radio-group">
+                                <label class="radio-card">
+                                    <input type="radio" name="brandingType" value="partial" data-price="15000" checked>
+                                    <div class="card-content">
+                                        <span class="card-title">Частичная оклейка</span>
+                                        <span class="card-price">от 15 000 ₽</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="brandingType" value="extended" data-price="35000">
+                                    <div class="card-content">
+                                        <span class="card-title">Расширенная оклейка</span>
+                                        <span class="card-price">от 35 000 ₽</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="brandingType" value="full" data-price="80000">
+                                    <div class="card-content">
+                                        <span class="card-title">Полная оклейка</span>
+                                        <span class="card-price">от 80 000 ₽</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="brandingType" value="magnetic" data-price="8000">
+                                    <div class="card-content">
+                                        <span class="card-title">Магнитные наклейки</span>
+                                        <span class="card-price">от 8 000 ₽</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Тип автомобиля</label>
+                            <div class="radio-group">
+                                <label class="radio-card">
+                                    <input type="radio" name="carType" value="sedan" data-coeff="1" checked>
+                                    <div class="card-content">
+                                        <span class="card-title">Легковой</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="carType" value="compact_van" data-coeff="1.5">
+                                    <div class="card-content">
+                                        <span class="card-title">Компактный фургон</span>
+                                        <span class="card-price">+50%</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="carType" value="medium_van" data-coeff="2">
+                                    <div class="card-content">
+                                        <span class="card-title">Средний фургон</span>
+                                        <span class="card-price">+100%</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Количество автомобилей</label>
+                            <div class="slider-container">
+                                <input type="range" min="1" max="20" step="1" value="1" class="slider" id="carQuantity">
+                                <div class="slider-value"><span id="carQuantityValue">1</span> авто</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="prevStep()">← Назад</button>
+                        <button class="btn" onclick="nextStep()">Далее →</button>
+                    </div>
+                </div>
+
+                <!-- STEP 4: ДОПРОДАЖИ -->
+                <div class="step" data-step="4">
+                    <h2 class="step-title">Шаг 4: Дополнительные позиции</h2>
+                    <p class="step-description">Выберите, что ещё понадобится для комплектации</p>
+
+                    <div class="form-group">
+                        <label class="form-label">Дополнительно к заказу</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-card">
+                                <input type="checkbox" name="extras" value="stickers" data-price="3000">
+                                <div class="card-content">
+                                    <span class="card-title">Наклейки/стикеры (500 шт)</span>
+                                    <span class="card-price">3 000 ₽</span>
+                                </div>
+                            </label>
+                            <label class="checkbox-card">
+                                <input type="checkbox" name="extras" value="bags" data-price="8000">
+                                <div class="card-content">
+                                    <span class="card-title">Бумажные пакеты (300 шт)</span>
+                                    <span class="card-price">8 000 ₽</span>
+                                </div>
+                            </label>
+                            <label class="checkbox-card">
+                                <input type="checkbox" name="extras" value="napkins" data-price="12000">
+                                <div class="card-content">
+                                    <span class="card-title">Салфетки с логотипом (5000 шт)</span>
+                                    <span class="card-price">12 000 ₽</span>
+                                </div>
+                            </label>
+                            <label class="checkbox-card">
+                                <input type="checkbox" name="extras" value="cards" data-price="2500">
+                                <div class="card-content">
+                                    <span class="card-title">Визитки (500 шт)</span>
+                                    <span class="card-price">2 500 ₽</span>
+                                </div>
+                            </label>
+                            <label class="checkbox-card">
+                                <input type="checkbox" name="extras" value="uniform" data-price="15000">
+                                <div class="card-content">
+                                    <span class="card-title">Форма для курьеров (10 шт)</span>
+                                    <span class="card-price">15 000 ₽</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="prevStep()">← Назад</button>
+                        <button class="btn" onclick="nextStep()">Далее →</button>
+                    </div>
+                </div>
+
+                <!-- STEP 5: УСЛОВИЯ И БЮДЖЕТ -->
+                <div class="step" data-step="5">
+                    <h2 class="step-title">Шаг 5: Условия доставки и бюджет</h2>
+                    <p class="step-description">Укажите город доставки и ваш бюджет</p>
+
+                    <div class="form-group">
+                        <label class="form-label">География доставки</label>
+                        <div class="radio-group">
+                            <label class="radio-card">
+                                <input type="radio" name="delivery" value="local" data-price="0" checked>
+                                <div class="card-content">
+                                    <span class="card-title">Обнинск и Калужская область</span>
+                                    <span class="card-price">бесплатно</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="delivery" value="moscow" data-price="3500">
+                                <div class="card-content">
+                                    <span class="card-title">Москва и МО</span>
+                                    <span class="card-price">3 500 ₽</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="delivery" value="regions" data-price="7000">
+                                <div class="card-content">
+                                    <span class="card-title">Регионы России</span>
+                                    <span class="card-price">от 7 000 ₽</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Срочность</label>
+                        <div class="radio-group">
+                            <label class="radio-card">
+                                <input type="radio" name="urgency" value="standard" data-coeff="1" checked>
+                                <div class="card-content">
+                                    <span class="card-title">Стандартные сроки (7-10 дней)</span>
+                                    <span class="card-price">без наценки</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="urgency" value="urgent" data-coeff="1.2">
+                                <div class="card-content">
+                                    <span class="card-title">Срочно (3-5 дней)</span>
+                                    <span class="card-price">+20%</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="urgency" value="express" data-coeff="1.4">
+                                <div class="card-content">
+                                    <span class="card-title">Экспресс (1-2 дня)</span>
+                                    <span class="card-price">+40%</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Ваш бюджет (опционально)</label>
+                        <input type="number" class="form-input" id="budgetInput" placeholder="Укажите примерный бюджет в рублях" min="10000" step="1000">
+                        <p style="font-size: 14px; color: var(--text-secondary); margin-top: 8px;">
+                            Мы подберём оптимальный вариант под ваш бюджет
+                        </p>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="prevStep()">← Назад</button>
+                        <button class="btn btn-success" onclick="calculateResults()">🧮 Рассчитать</button>
+                    </div>
+                </div>
+
+                <!-- STEP 6: РЕЗУЛЬТАТЫ -->
+                <div class="step" data-step="6">
+                    <div class="results">
+                        <h1 class="results-title">Расчёт готов!</h1>
+                        <div class="results-price" id="finalPrice">0 ₽</div>
+
+                        <div class="results-details" id="resultsDetails"></div>
+
+                        <!-- BUDGET VARIANTS -->
+                        <div class="budget-variants" id="budgetVariants" style="display: none;">
+                            <h2 class="variants-title">Варианты под ваш бюджет</h2>
+                            <div class="variants-grid" id="variantsGrid"></div>
+                        </div>
+
+                        <!-- ORDER FORM -->
+                        <div class="order-form">
+                            <h3 style="margin-bottom: var(--space-m);">Оставьте заявку</h3>
+                            <form id="finalForm">
+                                <div class="form-group">
+                                    <label class="form-label">Ваше имя</label>
+                                    <input type="text" class="form-input" name="name" required placeholder="Иван">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Контакт (телефон, email или Telegram)</label>
+                                    <input type="text" class="form-input" name="contact" required placeholder="+7 (900) 123-45-67">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Комментарий (необязательно)</label>
+                                    <textarea class="form-textarea" name="comment" placeholder="Расскажите подробнее о вашем проекте..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-success" style="width: 100%;">Отправить заявку</button>
+                                <p style="font-size: 14px; color: var(--text-secondary); margin-top: var(--space-m); text-align: center;">
+                                    Мы свяжемся с вами в течение 2 часов
+                                </p>
+                            </form>
+                        </div>
+
+                        <div style="margin-top: var(--space-l);">
+                            <button class="btn btn-secondary" onclick="restartCalculator()">← Пересчитать</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- LIVE PREVIEW -->
+            <div class="live-preview">
+                <h3 class="preview-title">Ваш расчёт</h3>
+                <div id="previewContent">
+                    <p style="color: var(--text-secondary); text-align: center;">Заполните параметры для расчёта</p>
+                </div>
+                <div class="preview-total" id="previewTotal" style="display: none;">
+                    <span class="preview-total-label">Итого:</span>
+                    <span class="preview-total-price" id="previewTotalPrice">0 ₽</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ==================== STATE ====================
+        let currentStep = 1;
+        const totalSteps = 6;
+
+        let calculatorData = {
+            boxes: { quantity: 500, basePrice: 22, size: '30', material: 'standard', print: 'none', options: [] },
+            menu: { quantity: 100, basePrice: 30, format: 'a4_single', design: 'template', options: [] },
+            branding: { need: true, type: 'partial', car: 'sedan', quantity: 1, basePrice: 15000 },
+            extras: [],
+            delivery: { type: 'local', price: 0 },
+            urgency: { type: 'standard', coeff: 1 },
+            budget: 0
+        };
+
+        // ==================== INIT ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            updateProgress();
+            attachEventListeners();
+            updatePreview();
+            selectDefaultRadios();
+        });
+
+        function selectDefaultRadios() {
+            document.querySelectorAll('input[type="radio"][checked]').forEach(radio => {
+                radio.closest('.radio-card').classList.add('selected');
+            });
+        }
+
+        // ==================== NAVIGATION ====================
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+                currentStep++;
+                document.querySelector(`[data-step="${currentStep}"]`).classList.add('active');
+                updateProgress();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+                currentStep--;
+                document.querySelector(`[data-step="${currentStep}"]`).classList.add('active');
+                updateProgress();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function restartCalculator() {
+            currentStep = 1;
+            document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+            document.querySelector('[data-step="1"]').classList.add('active');
+            updateProgress();
+            window.scrollTo(0, 0);
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        function attachEventListeners() {
+            // Radio buttons
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    this.closest('.radio-group').querySelectorAll('.radio-card').forEach(card => {
+                        card.classList.remove('selected');
+                    });
+                    this.closest('.radio-card').classList.add('selected');
+                    updatePreview();
+                });
+            });
+
+            // Checkboxes
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        this.closest('.checkbox-card').classList.add('selected');
+                    } else {
+                        this.closest('.checkbox-card').classList.remove('selected');
+                    }
+                    updatePreview();
+                });
+            });
+
+            // Sliders
+            document.getElementById('boxQuantity').addEventListener('input', function() {
+                document.getElementById('boxQuantityValue').textContent = this.value;
+                calculatorData.boxes.quantity = parseInt(this.value);
+                updatePreview();
+            });
+
+            document.getElementById('menuQuantity').addEventListener('input', function() {
+                document.getElementById('menuQuantityValue').textContent = this.value;
+                calculatorData.menu.quantity = parseInt(this.value);
+                updatePreview();
+            });
+
+            document.getElementById('carQuantity').addEventListener('input', function() {
+                document.getElementById('carQuantityValue').textContent = this.value;
+                calculatorData.branding.quantity = parseInt(this.value);
+                updatePreview();
+            });
+
+            // Branding toggle
+            document.querySelectorAll('input[name="needBranding"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const options = document.getElementById('brandingOptions');
+                    if (this.value === 'no') {
+                        options.style.display = 'none';
+                        calculatorData.branding.need = false;
+                    } else {
+                        options.style.display = 'block';
+                        calculatorData.branding.need = true;
+                    }
+                    updatePreview();
+                });
+            });
+
+            // Form submit
+            document.getElementById('finalForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const data = Object.fromEntries(formData);
+                data.calculation = calculatorData;
+                data.totalPrice = calculateTotal();
+                alert('Спасибо за заявку!\n\nМы свяжемся с вами в течение 2 часов.\n\nДанные:\n' + JSON.stringify(data, null, 2));
+                this.reset();
+            });
+        }
+
+        // ==================== CALCULATIONS ====================
+        function getVolumeDiscount(quantity) {
+            if (quantity >= 3001) return 0.75;
+            if (quantity >= 1001) return 0.80;
+            if (quantity >= 501) return 0.85;
+            if (quantity >= 201) return 0.90;
+            return 1;
+        }
+
+        function calculateBoxes() {
+            const size = document.querySelector('input[name="boxSize"]:checked');
+            const material = document.querySelector('input[name="boxMaterial"]:checked');
+            const print = document.querySelector('input[name="boxPrint"]:checked');
+            const options = document.querySelectorAll('input[name="boxOptions"]:checked');
+
+            const sizeCoeff = parseFloat(size.dataset.coeff);
+            const materialCoeff = parseFloat(material.dataset.coeff);
+            const printCoeff = parseFloat(print.dataset.coeff);
+
+            let optionsCoeff = 1;
+            options.forEach(opt => {
+                optionsCoeff += parseFloat(opt.dataset.price);
+            });
+
+            const basePrice = 22;
+            const quantity = calculatorData.boxes.quantity;
+            const discount = getVolumeDiscount(quantity);
+
+            const pricePerUnit = basePrice * sizeCoeff * materialCoeff * printCoeff * optionsCoeff;
+            const total = pricePerUnit * quantity * discount;
+
+            return { total, pricePerUnit, quantity };
+        }
+
+        function calculateMenu() {
+            const format = document.querySelector('input[name="menuFormat"]:checked');
+            const design = document.querySelector('input[name="menuDesign"]:checked');
+            const options = document.querySelectorAll('input[name="menuOptions"]:checked');
+
+            const formatCoeff = parseFloat(format.dataset.coeff);
+            const designPrice = parseFloat(design.dataset.price);
+
+            let optionsCoeff = 1;
+            options.forEach(opt => {
+                optionsCoeff += parseFloat(opt.dataset.price);
+            });
+
+            const basePrice = 30;
+            const quantity = calculatorData.menu.quantity;
+            const discount = getVolumeDiscount(quantity);
+
+            const printCost = basePrice * formatCoeff * quantity * discount * optionsCoeff;
+            const total = designPrice + printCost;
+
+            return { total, designPrice, printCost, quantity };
+        }
+
+        function calculateBranding() {
+            const needBranding = document.querySelector('input[name="needBranding"]:checked');
+            if (needBranding.value === 'no') return { total: 0 };
+
+            const type = document.querySelector('input[name="brandingType"]:checked');
+            const car = document.querySelector('input[name="carType"]:checked');
+            const quantity = calculatorData.branding.quantity;
+
+            const basePrice = parseFloat(type.dataset.price);
+            const carCoeff = parseFloat(car.dataset.coeff);
+
+            let discount = 1;
+            if (quantity >= 5) discount = 0.85;
+            else if (quantity >= 3) discount = 0.90;
+
+            const total = basePrice * carCoeff * quantity * discount;
+
+            return { total, basePrice, quantity };
+        }
+
+        function calculateExtras() {
+            const extras = document.querySelectorAll('input[name="extras"]:checked');
+            let total = 0;
+            const items = [];
+
+            extras.forEach(extra => {
+                const price = parseFloat(extra.dataset.price);
+                total += price;
+                items.push({ name: extra.closest('.card-title').textContent, price });
+            });
+
+            return { total, items };
+        }
+
+        function calculateDelivery() {
+            const delivery = document.querySelector('input[name="delivery"]:checked');
+            return parseFloat(delivery.dataset.price);
+        }
+
+        function calculateUrgency(subtotal) {
+            const urgency = document.querySelector('input[name="urgency"]:checked');
+            const coeff = parseFloat(urgency.dataset.coeff);
+            return subtotal * (coeff - 1);
+        }
+
+        function calculateTotal() {
+            const boxes = calculateBoxes();
+            const menu = calculateMenu();
+            const branding = calculateBranding();
+            const extras = calculateExtras();
+            const delivery = calculateDelivery();
+
+            const subtotal = boxes.total + menu.total + branding.total + extras.total;
+            const urgencyCost = calculateUrgency(subtotal);
+
+            const total = subtotal + delivery + urgencyCost;
+
+            return {
+                boxes,
+                menu,
+                branding,
+                extras,
+                delivery,
+                urgency: urgencyCost,
+                subtotal,
+                total: Math.round(total)
+            };
+        }
+
+        // ==================== PREVIEW UPDATE ====================
+        function updatePreview() {
+            if (currentStep === 6) return;
+
+            const calc = calculateTotal();
+            const content = document.getElementById('previewContent');
+
+            let html = '';
+
+            if (calc.boxes.total > 0) {
+                html += `<div class="preview-item">
+                    <span class="preview-item-name">Коробки (${calc.boxes.quantity} шт)</span>
+                    <span class="preview-item-price">${Math.round(calc.boxes.total).toLocaleString()} ₽</span>
+                </div>`;
+            }
+
+            if (calc.menu.total > 0) {
+                html += `<div class="preview-item">
+                    <span class="preview-item-name">Меню (${calc.menu.quantity} шт)</span>
+                    <span class="preview-item-price">${Math.round(calc.menu.total).toLocaleString()} ₽</span>
+                </div>`;
+            }
+
+            if (calc.branding.total > 0) {
+                html += `<div class="preview-item">
+                    <span class="preview-item-name">Брендирование (${calc.branding.quantity} авто)</span>
+                    <span class="preview-item-price">${Math.round(calc.branding.total).toLocaleString()} ₽</span>
+                </div>`;
+            }
+
+            if (calc.extras.total > 0) {
+                html += `<div class="preview-item">
+                    <span class="preview-item-name">Доп. позиции</span>
+                    <span class="preview-item-price">${Math.round(calc.extras.total).toLocaleString()} ₽</span>
+                </div>`;
+            }
+
+            if (calc.delivery > 0) {
+                html += `<div class="preview-item">
+                    <span class="preview-item-name">Доставка</span>
+                    <span class="preview-item-price">${Math.round(calc.delivery).toLocaleString()} ₽</span>
+                </div>`;
+            }
+
+            if (calc.urgency > 0) {
+                html += `<div class="preview-item">
+                    <span class="preview-item-name">Срочность</span>
+                    <span class="preview-item-price">+${Math.round(calc.urgency).toLocaleString()} ₽</span>
+                </div>`;
+            }
+
+            content.innerHTML = html;
+
+            document.getElementById('previewTotal').style.display = 'flex';
+            document.getElementById('previewTotalPrice').textContent = calc.total.toLocaleString() + ' ₽';
+        }
+
+        // ==================== RESULTS ====================
+        function calculateResults() {
+            nextStep();
+
+            const calc = calculateTotal();
+            const budget = parseInt(document.getElementById('budgetInput').value) || 0;
+
+            document.getElementById('finalPrice').textContent = calc.total.toLocaleString() + ' ₽';
+
+            // Details
+            let detailsHtml = '<div style="text-align: left;">';
+            detailsHtml += `<p><strong>Коробки:</strong> ${calc.boxes.quantity} шт × ${Math.round(calc.boxes.pricePerUnit)} ₽ = ${Math.round(calc.boxes.total).toLocaleString()} ₽</p>`;
+            detailsHtml += `<p><strong>Меню:</strong> ${calc.menu.quantity} шт + дизайн = ${Math.round(calc.menu.total).toLocaleString()} ₽</p>`;
+            if (calc.branding.total > 0) {
+                detailsHtml += `<p><strong>Брендирование:</strong> ${calc.branding.quantity} авто = ${Math.round(calc.branding.total).toLocaleString()} ₽</p>`;
+            }
+            if (calc.extras.total > 0) {
+                detailsHtml += `<p><strong>Доп. позиции:</strong> ${Math.round(calc.extras.total).toLocaleString()} ₽</p>`;
+            }
+            if (calc.delivery > 0) {
+                detailsHtml += `<p><strong>Доставка:</strong> ${Math.round(calc.delivery).toLocaleString()} ₽</p>`;
+            }
+            detailsHtml += '</div>';
+            document.getElementById('resultsDetails').innerHTML = detailsHtml;
+
+            // Budget variants
+            if (budget > 0) {
+                generateBudgetVariants(calc, budget);
+            }
+        }
+
+        function generateBudgetVariants(calc, budget) {
+            const variants = document.getElementById('budgetVariants');
+            const grid = document.getElementById('variantsGrid');
+
+            variants.style.display = 'block';
+
+            const ratio = budget / calc.total;
+            let html = '';
+
+            if (ratio >= 0.9 && ratio <= 1.1) {
+                // Budget ≈ calculation
+                html += `
+                    <div class="variant-card recommended">
+                        <span class="variant-badge">РЕКОМЕНДУЕМ</span>
+                        <h3 class="variant-title">Оптимальный</h3>
+                        <div class="variant-price">${calc.total.toLocaleString()} ₽</div>
+                        <ul class="variant-list">
+                            <li>Коробки ${calc.boxes.quantity} шт</li>
+                            <li>Меню ${calc.menu.quantity} шт</li>
+                            <li>Брендирование ${calc.branding.quantity} авто</li>
+                            <li>Все выбранные допродажи</li>
+                        </ul>
+                        <button class="btn" style="width: 100%;">Выбрать</button>
+                    </div>
+
+                    <div class="variant-card">
+                        <h3 class="variant-title">Расширенный</h3>
+                        <div class="variant-price">${Math.round(calc.total * 1.15).toLocaleString()} ₽</div>
+                        <ul class="variant-list">
+                            <li>Увеличенный тираж коробок</li>
+                            <li>Дополнительное меню</li>
+                            <li>Брендирование + ещё 1 авто</li>
+                            <li>Форма для курьеров</li>
+                        </ul>
+                        <button class="btn btn-secondary" style="width: 100%;">Выбрать</button>
+                    </div>
+                `;
+            } else if (ratio < 0.9) {
+                // Budget < calculation
+                const minPrice = Math.round(calc.total * 0.6);
+                const optPrice = Math.round(calc.total * 0.8);
+
+                html += `
+                    <div class="variant-card">
+                        <h3 class="variant-title">Минимальный старт</h3>
+                        <div class="variant-price">${minPrice.toLocaleString()} ₽</div>
+                        <ul class="variant-list">
+                            <li>Коробки ${Math.round(calc.boxes.quantity * 0.5)} шт</li>
+                            <li>Меню типовое ${Math.round(calc.menu.quantity * 0.5)} шт</li>
+                            <li>Без брендирования авто</li>
+                            <li>Основные стикеры</li>
+                        </ul>
+                        <button class="btn" style="width: 100%;">Выбрать</button>
+                    </div>
+
+                    <div class="variant-card recommended">
+                        <span class="variant-badge">РЕКОМЕНДУЕМ</span>
+                        <h3 class="variant-title">Оптимальный</h3>
+                        <div class="variant-price">${optPrice.toLocaleString()} ₽</div>
+                        <ul class="variant-list">
+                            <li>Коробки ${Math.round(calc.boxes.quantity * 0.8)} шт</li>
+                            <li>Меню ${Math.round(calc.menu.quantity * 0.8)} шт</li>
+                            <li>Частичное брендирование 1 авто</li>
+                            <li>Базовые допродажи</li>
+                        </ul>
+                        <button class="btn" style="width: 100%;">Выбрать</button>
+                    </div>
+
+                    <div class="variant-card">
+                        <h3 class="variant-title">Полный пакет</h3>
+                        <div class="variant-price">${calc.total.toLocaleString()} ₽</div>
+                        <ul class="variant-list">
+                            <li>Весь расчётный объём</li>
+                            <li>Возможна рассрочка</li>
+                            <li>Или разбивка на 2 этапа</li>
+                        </ul>
+                        <button class="btn btn-secondary" style="width: 100%;">Выбрать</button>
+                    </div>
+                `;
+            } else {
+                // Budget > calculation
+                const maxPrice = Math.round(calc.total * 1.3);
+
+                html += `
+                    <div class="variant-card">
+                        <h3 class="variant-title">Текущий расчёт</h3>
+                        <div class="variant-price">${calc.total.toLocaleString()} ₽</div>
+                        <ul class="variant-list">
+                            <li>Всё что выбрали</li>
+                            <li>Остаток бюджета: ${(budget - calc.total).toLocaleString()} ₽</li>
+                        </ul>
+                        <button class="btn" style="width: 100%;">Выбрать</button>
+                    </div>
+
+                    <div class="variant-card recommended">
+                        <span class="variant-badge">РЕКОМЕНДУЕМ</span>
+                        <h3 class="variant-title">Максимум пользы</h3>
+                        <div class="variant-price">${maxPrice.toLocaleString()} ₽</div>
+                        <ul class="variant-list">
+                            <li>Увеличен тираж коробок (+30%)</li>
+                            <li>Дополнительное брендирование</li>
+                            <li>Форма для курьеров</li>
+                            <li>POS-материалы для точки</li>
+                        </ul>
+                        <button class="btn" style="width: 100%;">Выбрать</button>
+                    </div>
+
+                    <div class="variant-card">
+                        <h3 class="variant-title">Запас на будущее</h3>
+                        <div class="variant-price">${calc.total.toLocaleString()} ₽</div>
+                        <ul class="variant-list">
+                            <li>Текущий заказ</li>
+                            <li>Остаток отложить</li>
+                            <li>Повторный заказ через 2-3 месяца</li>
+                            <li>Скидка на следующий заказ 5%</li>
+                        </ul>
+                        <button class="btn btn-secondary" style="width: 100%;">Выбрать</button>
+                    </div>
+                `;
+            }
+
+            grid.innerHTML = html;
+        }
+    </script>
+
+</body>
+</html>
